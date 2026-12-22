@@ -182,3 +182,9 @@ def exportar_csv():
         nombre = ticker.replace("^", "")
         leer_diario(ticker).to_csv(config.CARPETA_CSV / f"{nombre}_diario.csv")
         leer_intradia(ticker).to_csv(config.CARPETA_CSV / f"{nombre}_intradia.csv")
+    # De los "otros activos" solo guardamos el histórico diario.
+    for ticker in config.OTROS:
+        diario = leer_diario(ticker)
+        if not diario.empty:
+            nombre = ticker.replace("=", "_")  # el "=" tampoco queda bien
+            diario.to_csv(config.CARPETA_CSV / f"{nombre}_diario.csv")

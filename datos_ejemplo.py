@@ -92,6 +92,13 @@ if __name__ == "__main__":
         almacen.guardar_precios("intradia", ticker, intradia)
         print(f"{ticker}: {len(diario)} días + {len(intradia)} velas de 5 min (SIMULADOS)")
 
+    # Los "otros activos" del panel: un paseo aleatorio para cada uno.
+    for ticker in config.OTROS:
+        cierres = 100 * np.cumprod(1 + generador.normal(0.0003, 0.015, len(fechas)))
+        diario = a_tabla(fechas, cierres, "%Y-%m-%d").rename(columns={"t": "fecha"})
+        almacen.guardar_precios("diario", ticker, diario)
+        print(f"{ticker}: {len(diario)} días (SIMULADOS)")
+
     # Marcamos la base de datos como simulada para que nadie se confunda.
     almacen.guardar_metadato("origen", "SIMULADO")
     almacen.guardar_metadato("actualizado", pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"))
