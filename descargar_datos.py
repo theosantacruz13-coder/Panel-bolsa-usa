@@ -119,11 +119,32 @@ def descargar_todo():
     return fallidos
 
 
+def descargar_otros():
+    # Descarga solo el histórico DIARIO de los "otros activos" del panel.
+    # Devuelve los que fallaron. Un fallo aquí NO detiene la actualización:
+    # la señal y el simulador no dependen de estos activos.
+    fallidos = []
+    for ticker, descripcion in config.OTROS.items():
+        print(f"\n{ticker} – {descripcion} (solo para el panel)")
+        diario = descargar_con_reintentos(
+            ticker, start=config.INICIO_DIARIO, interval="1d"
+        )
+        if diario is None:
+            fallidos.append(ticker)
+            continue
+        diario = a_formato_nuestro(diario, "%Y-%m-%d", "fecha")
+        n = almacen.guardar_precios("diario", ticker, diario)
+        print(f"   diario:   {n} días")
+        time.sleep(1)
+    return fallidos
+
+
 # Este bloque solo se ejecuta si lanzas el archivo directamente
 # ("python descargar_datos.py"), no cuando otro script lo importa.
 if __name__ == "__main__":
     print("Descargando datos de Yahoo Finance...")
     fallidos = descargar_todo()
+    otros_fallidos = descargar_otros()
 
     # Anotamos que estos datos son reales (explorar.py lo comprueba).
     if len(fallidos) < len(config.TODOS):
@@ -139,6 +160,9 @@ if __name__ == "__main__":
 
     print(f"\nBase de datos: {config.BASE_DATOS}")
     print(f"CSV:           {config.CARPETA_CSV}/")
+    if otros_fallidos:
+        # Solo avisamos: no es motivo para parar.
+        print(f"⚠️  Otros activos sin actualizar: {', '.join(otros_fallidos)}")
     if fallidos:
         print(f"⚠️  No se pudo descargar: {', '.join(fallidos)}")
         # Código de salida 1 = "algo fue mal" (lo ve GitHub Actions).

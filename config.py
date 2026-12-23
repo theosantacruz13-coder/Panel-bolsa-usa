@@ -34,6 +34,16 @@ ETFS = {
 # Todos los tickers juntos. "|" une dos diccionarios en uno.
 TODOS = INDICES | ETFS
 
+# OTROS ACTIVOS: solo para MIRAR su precio en el panel. No entran en la señal,
+# ni en el backtest, ni en el simulador. Por eso van en una lista aparte y NO
+# en TODOS. Para seguir otro activo, añade aquí una línea con su código de Yahoo.
+OTROS = {
+    "NVDA": "Nvidia",
+    "GM": "General Motors",
+    "CL=F": "Petróleo WTI",      # contrato de futuros más cercano, USD por barril
+    "BTC-USD": "Bitcoin",        # cotiza todos los días, también fines de semana
+}
+
 # Nombres cortos para títulos de gráficos.
 NOMBRE_CORTO = {
     "^VIX": "VIX",

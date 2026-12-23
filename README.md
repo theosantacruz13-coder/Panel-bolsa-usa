@@ -31,6 +31,10 @@ con comentarios en español, y pensado para aprender desde cero.
 | `^IXIC` | Nasdaq Composite: muchas tecnológicas |
 | `SPY`, `QQQ`, `DIA` | ETF que copian al S&P 500, al Nasdaq-100 y al Dow Jones |
 
+Además, el panel muestra **solo para mirar** Nvidia (`NVDA`), General Motors (`GM`), petróleo WTI
+(`CL=F`) y Bitcoin (`BTC-USD`). Están en la lista `OTROS` de `config.py` y no influyen en la señal,
+el backtest ni el simulador. Si alguno falla al descargar, el resto se actualiza igual.
+
 Los índices (`^`) no se pueden comprar: son solo un número. Los ETF sí, y son
 los que usaremos en las simulaciones.
 
