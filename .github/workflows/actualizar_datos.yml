@@ -68,6 +68,10 @@ jobs:
         if: env.ACCION == 'ejecutar'
         run: python informe_backtest.py
 
+      - name: Prueba de estacionalidad y su página
+        if: env.ACCION == 'ejecutar'
+        run: python estacionalidad.py --pagina
+
       - name: Simulador (ejecutar el día, pausar, reanudar o reiniciar)
         run: python simulador.py "$ACCION" "$ESTRATEGIA"
 
@@ -81,6 +85,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add -f datos/ docs/index.html docs/exploracion.html docs/senales.html docs/backtest.html docs/simulador.html
+          git add -f datos/ docs/index.html docs/exploracion.html docs/senales.html docs/backtest.html docs/estacionalidad.html docs/simulador.html
           git commit -m "Simulador: $ACCION ($ESTRATEGIA) $(date -u '+%Y-%m-%d %H:%M UTC')" || echo "Sin cambios"
           git push
