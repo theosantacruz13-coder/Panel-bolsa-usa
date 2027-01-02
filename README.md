@@ -50,6 +50,7 @@ verificacion.py      ← FASE 3b: robustez y walk-forward, crea docs/verificacio
 simulador.py         ← FASE 4: carteras ficticias que avanzan cada día (datos/cartera.db)
 informe_simulador.py ← FASE 4: crea docs/simulador.html
 dashboard.py         ← FASE 5: crea el panel docs/index.html
+estacionalidad.py    ← EXTRA: ¿hay meses o días de la semana que rinden distinto?
 tests/               ← pruebas automáticas (look-ahead bias y simulador = backtest)
 datos/mercado.db     ← base de datos SQLite (se crea al descargar)
 datos/csv/           ← copia de los datos en CSV, un archivo por activo
@@ -82,6 +83,7 @@ python explorar.py                # crea docs/exploracion.html
 python senales.py                 # crea docs/senales.html
 python informe_backtest.py        # crea docs/backtest.html (tarda ~1 minuto)
 python verificacion.py            # crea docs/verificacion.html (tarda ~1-2 minutos)
+python estacionalidad.py          # análisis de meses y días (~15 s, solo consola)
 python -m unittest discover tests  # pruebas automáticas
 ```
 
@@ -158,6 +160,20 @@ Solo usa días de bolsa ya cerrados.
 Se publica con GitHub Pages (**Settings → Pages → Deploy from a branch → `main` / `/docs`**) en
 **https://theosantacruz13-coder.github.io/Panel-bolsa-usa/**. Guárdala en la pantalla de inicio del
 móvil para abrirla como una app.
+
+## Estacionalidad (análisis extra)
+
+`python estacionalidad.py` (o `python estacionalidad.py ^GSPC`) revisa si algún mes o día de la
+semana rinde distinto al resto, sin engañarse:
+
+1. Busca patrones en el **70 % inicial** de los datos y corrige por hacer 17 comparaciones (Holm).
+2. Comprueba si se repiten en el **30 % final**, que no se miró antes.
+3. Baraja los retornos al azar para ver cuántos "patrones" salen por pura suerte.
+4. Prueba una estrategia simple (no invertir los lunes) con los mismos costos del backtest.
+
+Con SPY de 2007 a diciembre de 2026, **ningún patrón pasa la corrección**, y con datos barajados
+aparece algún "patrón" falso en más de la mitad de los casos. Por ahora solo imprime en la consola;
+todavía no tiene página en el panel.
 
 ## Datos que se guardan
 
