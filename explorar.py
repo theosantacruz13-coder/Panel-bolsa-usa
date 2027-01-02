@@ -99,6 +99,7 @@ PAGINAS = [
     ("senales.html", "Señales"),
     ("backtest.html", "Backtest"),
     ("verificacion.html", "Verificación"),
+    ("estacionalidad.html", "Estacionalidad"),
     ("simulador.html", "Simulador"),
 ]
 

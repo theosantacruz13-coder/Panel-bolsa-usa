@@ -20,6 +20,7 @@ con comentarios en español, y pensado para aprender desde cero.
 | 3b | Verificación: look-ahead, robustez (27 variantes) y walk-forward | `verificacion.py`, `tests/` | ✅ Hecha |
 | 4 | Simulador diario con dos carteras ficticias de 10.000 USD (estrategia completa y SPY) | `simulador.py`, `informe_simulador.py` | ✅ Hecha |
 | 5 | Panel para el móvil: mercado, señal, carteras, operaciones y resultado frente a SPY | `dashboard.py` | ✅ Hecha |
+| + | Estacionalidad: ¿hay meses o días de la semana realmente distintos? | `estacionalidad.py` | ✅ Hecha |
 
 ## Activos que seguimos
 
@@ -50,6 +51,7 @@ verificacion.py      ← FASE 3b: robustez y walk-forward, crea docs/verificacio
 simulador.py         ← FASE 4: carteras ficticias que avanzan cada día (datos/cartera.db)
 informe_simulador.py ← FASE 4: crea docs/simulador.html
 dashboard.py         ← FASE 5: crea el panel docs/index.html
+estacionalidad.py    ← prueba de estacionalidad por mes y día; crea docs/estacionalidad.html
 tests/               ← pruebas automáticas (look-ahead bias y simulador = backtest)
 datos/mercado.db     ← base de datos SQLite (se crea al descargar)
 datos/csv/           ← copia de los datos en CSV, un archivo por activo
@@ -158,6 +160,24 @@ Solo usa días de bolsa ya cerrados.
 Se publica con GitHub Pages (**Settings → Pages → Deploy from a branch → `main` / `/docs`**) en
 **https://theosantacruz13-coder.github.io/Panel-bolsa-usa/**. Guárdala en la pantalla de inicio del
 móvil para abrirla como una app.
+
+## Estacionalidad
+
+`estacionalidad.py` comprueba si algún mes o día de la semana es realmente distinto del resto:
+
+- Usa los **precios diarios ajustados** de la base de datos (se actualizan cada noche).
+- Busca patrones en el **70 % inicial** de los datos y los **comprueba en el 30 % final**; la página
+  enseña siempre los dos períodos juntos.
+- Corrige por hacer 17 pruebas a la vez (Holm), mide cuántos "patrones" salen con datos barajados
+  al azar y prueba la estrategia "fuera del mercado los lunes", con costes.
+- En `docs/estacionalidad.html` se elige el ticker (SPY, QQQ, DIA, ^GSPC, ^IXIC, ^DJI) en un
+  desplegable; la elección queda en la dirección, p. ej. `estacionalidad.html#QQQ`.
+
+```bash
+python estacionalidad.py SPY           # un ticker de la base de datos, resultados en pantalla
+python estacionalidad.py precios.csv   # un CSV con columnas Date y Adj Close
+python estacionalidad.py --pagina      # crea la página (~1 minuto)
+```
 
 ## Datos que se guardan
 
