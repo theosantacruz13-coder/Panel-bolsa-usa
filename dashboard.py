@@ -86,6 +86,47 @@ def bloque_mercado(tabla):
 </div>"""
 
 
+def resumen_otros(ultimo_dia, hoy_utc):
+    # Último cierre y cambios de los "otros activos" (config.OTROS).
+    # Solo días terminados: hasta el último día de bolsa cerrado. Las criptomonedas
+    # ("...-USD") cotizan sin parar y su día acaba a medianoche UTC, así que en
+    # ellas además ignoramos el día de hoy.
+    filas = []
+    for ticker, nombre in config.OTROS.items():
+        cierres = almacen.leer_diario(ticker)["cierre"].dropna()
+        cierres = cierres[cierres.index <= ultimo_dia]
+        if ticker.endswith("-USD"):
+            cierres = cierres[cierres.index < hoy_utc]
+        if len(cierres) < 2:
+            continue  # todavía no se ha descargado
+        fecha, ultimo = cierres.index[-1], cierres.iloc[-1]
+        antes = cierres[:fecha - pd.DateOffset(years=1)]
+        filas.append({
+            "nombre": nombre, "fecha": fecha, "precio": ultimo,
+            "dia": ultimo / cierres.iloc[-2] - 1,
+            "ano": ultimo / antes.iloc[-1] - 1 if len(antes) else None,
+        })
+    return filas
+
+
+def bloque_otros(filas, ultimo_dia):
+    if not filas:
+        return ""  # antes de la primera descarga la sección no aparece
+    html_filas = ""
+    for f in filas:
+        icono = "▲" if f["dia"] > 0 else "▼" if f["dia"] < 0 else "="
+        # Si un activo se quedó atrás, enseñamos de qué día es su precio.
+        vieja = "" if f["fecha"] == ultimo_dia else f' <span class="sub">({f["fecha"]:%d/%m})</span>'
+        ano = "—" if f["ano"] is None else pct(f["ano"])
+        html_filas += (f"<tr><td>{html.escape(f['nombre'])}{vieja}</td><td>{f['precio']:,.2f}</td>"
+                       f"<td>{icono} {f['dia']:+.2%}</td><td>{ano}</td></tr>")
+    return f"""<div class="tarjeta">
+  <h2>Otros activos</h2>
+  <table><tr><th>Activo</th><th>USD</th><th>Día</th><th>1 año</th></tr>{html_filas}</table>
+  <p class="sub">Solo para mirar: no influyen en la señal ni en las carteras.</p>
+</div>"""
+
+
 def bloque_carteras(carteras, valores):
     if not carteras:
         return ('<div class="tarjeta"><p>Las carteras ficticias se crearán en la próxima '
@@ -327,6 +368,9 @@ def crear_pagina():
     carteras, operaciones, valores, _ = sim.leer()
     referencia = resumen_backtest(tabla)
     ahora = sim.ahora_utc()
+    # Fecha de hoy en UTC, sin hora ni zona, para compararla con las de la tabla.
+    hoy_utc = pd.Timestamp(ahora.strftime("%Y-%m-%d"))
+    otros = resumen_otros(tabla.index[-1], hoy_utc)
     origen = almacen.leer_metadato("origen", "desconocido")
     aviso = ("" if origen == "yahoo" else
              '<div class="aviso">⚠️ <b>DATOS SIMULADOS</b>: no saques conclusiones.</div>')
@@ -352,6 +396,7 @@ def crear_pagina():
 actualización automática de GitHub haya fallado (pestaña Actions).</div>
 {aviso}
 {bloque_mercado(tabla)}
+{bloque_otros(otros, tabla.index[-1])}
 <h2>Carteras ficticias</h2>
 {bloque_carteras(carteras, valores)}
 {bloque_comparacion(valores)}
